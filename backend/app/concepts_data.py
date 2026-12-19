@@ -1,0 +1,16 @@
+CONCEPTS = [
+    ("off-by-one", "Loop or index is one too far or one too short", "both"),
+    ("variable-scope", "A name is used outside the block where it exists", "both"),
+    ("null-handling", "None/null/undefined is used without a check", "both"),
+    ("loop-conditions", "A loop condition never ends or never starts correctly", "both"),
+    ("type-mismatch", "A value is used as the wrong type", "both"),
+    ("syntax-error", "The code is not valid in the language grammar", "both"),
+    ("undefined-variable", "A name is used before it is created", "both"),
+    ("equality", "Wrong comparison operator or unexpected equality", "both"),
+    ("recursion", "A recursive call has a missing or wrong base case", "both"),
+    ("conditionals", "If/else branches do not cover the intended cases", "both"),
+    ("functions", "Arguments, return values, or function structure are wrong", "both"),
+    ("arrays-lists", "Indexing, slicing, or mutating a collection incorrectly", "both"),
+    ("strings", "String indexing, concatenation, or formatting mistakes", "both"),
+    ("exceptions", "Errors are ignored, swallowed, or raised incorrectly", "both"),
+]

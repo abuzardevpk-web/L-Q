@@ -1,0 +1,465 @@
+{
+  "info": {
+    "name": "CodeTutor AI API Collection",
+    "description": "Complete Postman API test collection for CodeTutor AI - Web Technologies Project (NFC-IET Multan)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "studentToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "sessionId", "value": "1" },
+    { "key": "requestId", "value": "1" },
+    { "key": "exerciseId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "System Health & Model Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module 1 - Authentication & User Management",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Student Demo\",\n  \"email\": \"newstudent@codetutor.ai\",\n  \"password\": \"StudentPass123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) { pm.collectionVariables.set('studentToken', jsonData.access_token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@codetutor.ai\",\n  \"password\": \"Student123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.access_token) { pm.collectionVariables.set('adminToken', jsonData.access_token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@codetutor.ai\",\n  \"password\": \"Admin1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Student Updated\",\n  \"learner_level\": \"intermediate\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module 2 - Code Workspace & Sessions",
+      "item": [
+        {
+          "name": "List Sessions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/sessions"
+          }
+        },
+        {
+          "name": "Create Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) { pm.collectionVariables.set('sessionId', jsonData.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Loop Debugging Session\",\n  \"language\": \"python\",\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(1, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\"\n}"
+            },
+            "url": "{{baseUrl}}/api/sessions"
+          }
+        },
+        {
+          "name": "Get Session Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/sessions/{{sessionId}}"
+          }
+        },
+        {
+          "name": "Save Code Snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(0, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\"\n}"
+            },
+            "url": "{{baseUrl}}/api/sessions/{{sessionId}}/snapshot"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modules 3-6 - Tutor Engine (Explain, Error, Debug, Chat)",
+      "item": [
+        {
+          "name": "Rule-Based Pre-check Analyze Only",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(1, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/analyze"
+          }
+        },
+        {
+          "name": "Module 3: Explain Code (Line by Line)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.request && jsonData.request.id) { pm.collectionVariables.set('requestId', jsonData.request.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(1, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/explain"
+          }
+        },
+        {
+          "name": "Module 4: Explain Error (Plain Language)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def parse(val):\\n    return int(val)\\nparse('abc')\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\",\n  \"error_message\": \"ValueError: invalid literal for int() with base 10: 'abc'\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/error"
+          }
+        },
+        {
+          "name": "Module 5: Hint-Based Debugger (Hint 1 - Nudge)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(1, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\",\n  \"hint_level\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/debug"
+          }
+        },
+        {
+          "name": "Module 5: Hint-Based Debugger (Hint 2 - Specific)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(1, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\",\n  \"hint_level\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/debug"
+          }
+        },
+        {
+          "name": "Module 5: Hint-Based Debugger (Hint 3 - Solution & Diff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def average(nums):\\n    total = 0\\n    for i in range(1, len(nums)):\\n        total += nums[i]\\n    return total / len(nums)\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\",\n  \"hint_level\": 3\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/debug"
+          }
+        },
+        {
+          "name": "Module 6: Code Assistant Chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": {{sessionId}},\n  \"source_code\": \"def average(nums):\\n    return sum(nums) / len(nums)\\n\",\n  \"language\": \"python\",\n  \"learner_level\": \"beginner\",\n  \"message\": \"What happens if nums is empty?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/chat"
+          }
+        },
+        {
+          "name": "Rate Response (Feedback)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"helpful\": true,\n  \"comment\": \"Clear explanation of loop bounds!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tutor/{{requestId}}/feedback"
+          }
+        },
+        {
+          "name": "Session Tutor History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/tutor/history/{{sessionId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module 7 - Mistake Tracking & Learning Analytics",
+      "item": [
+        {
+          "name": "Get Learning Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/learning/dashboard"
+          }
+        },
+        {
+          "name": "List Recorded Mistakes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/learning/mistakes"
+          }
+        },
+        {
+          "name": "Generate Practice Exercise for Weak Concept",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.id) { pm.collectionVariables.set('exerciseId', jsonData.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/learning/exercises/generate?concept=off-by-one&language=python"
+          }
+        },
+        {
+          "name": "List Student Exercises",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/learning/exercises"
+          }
+        },
+        {
+          "name": "Reveal Exercise Solution",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/learning/exercises/{{exerciseId}}/solution"
+          }
+        },
+        {
+          "name": "Mark Exercise Complete",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/learning/exercises/{{exerciseId}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Module 8 - Administration",
+      "item": [
+        {
+          "name": "System Statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "List Users (Admin View)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        },
+        {
+          "name": "Update User Status / Role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true,\n  \"role\": \"student\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/users/2"
+          }
+        },
+        {
+          "name": "AI Usage Logs & Latency",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/usage"
+          }
+        },
+        {
+          "name": "Review Student Feedback",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/feedback"
+          }
+        },
+        {
+          "name": "Get System Settings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/settings"
+          }
+        },
+        {
+          "name": "Update Ollama Model Settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ollama_model\": \"qwen2.5-coder:1.5b\",\n  \"ollama_base_url\": \"http://127.0.0.1:11434\",\n  \"max_code_chars\": 20000\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/settings"
+          }
+        }
+      ]
+    }
+  ]
+}
