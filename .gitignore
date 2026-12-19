@@ -1,13 +1,45 @@
+
+# ==============================
+# Environment Variables & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+backend/.env
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*.db
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# ==============================
+# Node.js / React
+# ==============================
+node_modules/
+dist/
 frontend/node_modules/
 frontend/dist/
-backend/.venv/
-backend/venv/
-backend/__pycache__/
-backend/**/__pycache__/
-backend/*.db
-*.db
-backend/.env
-backend/.pytest_cache/
-backend/.ruff_cache/
+
+# ==============================
+# IDE & Editors
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# Operating System
+# ==============================
 .DS_Store
 Thumbs.db
+
+# ==============================
+# Logs & Temporary Files
+# ==============================
+*.log
+*.tmp
