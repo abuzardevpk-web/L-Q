@@ -50,10 +50,20 @@ if not exist "frontend\node_modules" (
 
 echo.
 echo [*] Starting Backend Service (FastAPI on http://127.0.0.1:8000)...
-start "L&Q AI - Backend" cmd /k "cd /d "%~dp0backend" && call .venv\Scripts\activate && uvicorn app.main:app --reload --port 8000"
+:: The folder name contains "&", which cmd treats as a command separator.
+:: Keep that path inside one quoted pushd, then start each server with a
+:: relative command so the path is never expanded into the command string.
+:: Call the venv python directly: activate.bat still points at the old
+:: project folder and would put a broken path on PATH.
+:: Call Vite through node: npm's vite.cmd shim also splits on "&".
+pushd "%~dp0backend"
+start "L&Q AI - Backend" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000"
+popd
 
 echo [*] Starting Frontend Service (Vite on http://localhost:5173)...
-start "L&Q AI - Frontend" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+pushd "%~dp0frontend"
+start "L&Q AI - Frontend" cmd /k "node node_modules\vite\bin\vite.js"
+popd
 
 echo.
 echo ========================================================
