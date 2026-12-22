@@ -1,9 +1,9 @@
 @echo off
-title L&Q AI Launcher (Learn & Question)
+title L^&Q AI Launcher (Learn ^& Question)
 color 0B
 
 echo ========================================================
-echo                 L&Q AI Platform Launcher
+echo                 L^&Q AI Platform Launcher
 echo              (Learn and Question Programs)
 echo ========================================================
 echo.
@@ -26,8 +26,7 @@ if not exist "backend\.venv" (
         exit /b 1
     )
     echo [*] Installing backend dependencies...
-    call backend\.venv\Scripts\activate
-    pip install -r backend\requirements.txt
+    backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
     if errorlevel 1 (
         echo [ERROR] Failed to install backend requirements.
         pause
@@ -67,7 +66,7 @@ popd
 
 echo.
 echo ========================================================
-echo              L&Q AI is up and running!
+echo              L^&Q AI is up and running!
 echo ========================================================
 echo.
 echo  - Frontend IDE:          http://localhost:5173
@@ -79,9 +78,9 @@ echo   - Student:  student@codetutor.ai  /  Student123
 echo   - Admin:    admin@codetutor.ai    /  Admin1234
 echo.
 echo  AI Agent Note:
-echo   - L&Q AI uses Online LLM APIs (Ollama Cloud, OpenAI,
+echo   - L^&Q AI uses Online LLM APIs (Ollama Cloud, OpenAI,
 echo     Groq, OpenRouter, Gemini, Anthropic).
-echo   - Any user can add & select their own API Agent in the UI!
+echo   - Any user can add ^& select their own API Agent in the UI!
 echo.
 echo ========================================================
 echo Waiting for servers to initialize...
